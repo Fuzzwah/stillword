@@ -77,9 +77,9 @@ const shortcuts = [
 ];
 export default function Desk({ session, DiagramView = Diagram }) {
   const [doc, setDoc] = useState(session?.doc ?? sample),
-    [index, seek] = useState(session?.bookmark.initialIndex ?? 0),
+    [index, seek] = useState(session?.bookmark?.initialIndex ?? 0),
     [playing, run] = useState(false),
-    [ended, finish] = useState(session?.bookmark.initialEnded ?? false);
+    [ended, finish] = useState(session?.bookmark?.initialEnded ?? false);
   const [preferredWpm, setPreferredWpm] = useState(null),
     [scale, setScale] = useState(1),
     [light, setLight] = useState(false),

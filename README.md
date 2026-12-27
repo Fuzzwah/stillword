@@ -23,6 +23,17 @@ link.searchParams.set("url", documentUrl);
 
 The GitHub Pages build reads URLs directly when their origin permits browser access, including GitHub Markdown file links. For sites that block direct reading, the URL tab offers an explicit retry via markdown.new. This sends the address to that service. You can also paste the article.
 
+## Zen browser extension
+
+[Download the Zen extension ZIP](https://github.com/Fuzzwah/stillword/raw/refs/heads/gh-pages/stillword-zen.zip). In Zen, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select the ZIP. Pin Stillword to the toolbar from the Extensions menu.
+
+- Click **Stillword** on the toolbar to read the visible page content in a new tab. This uses the page already loaded in Zen, including signed-in articles.
+- Highlight a passage, right-click and choose **Read selection in Stillword**. Selecting part of a code block reads just that part in the code panel. Frames that only expose plain text use the selected text.
+- The reader starts at 500 WPM and saves changes for both actions. To bring over your existing web preference, open the [Stillword web reader](https://fuzzwah.github.io/stillword/), right-click its background and choose **Copy reading speed to Stillword for Zen**. The toolbar badge shows the copied WPM.
+- Code and Mermaid diagrams appear beneath the word stream. Captures stay in browser memory for the reader tab. Refreshing the tab keeps the capture. After a browser restart, reopen it from the source page.
+
+The ZIP is an unsigned development build. Temporary installation lasts until Zen restarts. A permanent installation needs a [Mozilla-signed extension](https://extensionworkshop.com/documentation/publish/self-distribution/). From a source checkout, `npm ci && npm run build:zen` creates `dist/stillword-zen.zip` with the manifest at its root, ready for Mozilla’s unlisted signing process.
+
 ## Orca Desktop plug-in
 
 1. In Orca Desktop 1.4.248 or later, open **Settings → Plugins → Add plugin → From a Git URL…**.

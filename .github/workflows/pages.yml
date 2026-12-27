@@ -3,18 +3,17 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
-  contents: read
+  contents: write
   pages: write
-  id-token: write
+
 concurrency:
-  group: pages
+  group: stillword-pages
   cancel-in-progress: false
+
 jobs:
   publish:
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,9 +23,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Check out the Pages publishing branch
+        uses: actions/checkout@v4
         with:
-          path: dist
-      - id: publish
-        uses: actions/deploy-pages@v4
+          ref: gh-pages
+          path: published
+      - name: Publish the static build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rsync -a --delete --exclude=.git/ dist/ published/
+          git -C published config user.name "github-actions[bot]"
+          git -C published config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C published add --all
+          if ! git -C published diff --cached --quiet; then
+            git -C published commit -m "Publish Stillword from ${GITHUB_SHA}"
+            git -C published push origin HEAD:gh-pages
+          fi
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"

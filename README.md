@@ -6,6 +6,8 @@ Stillword reads Markdown, text files and public web articles one word at a time.
 
 Fenced code stays in an indented panel beneath the reader. Mermaid fences render as diagrams with an expandable source view. Playback pauses at each block by default. Press Space to continue with the diagram or code in view.
 
+Playback starts at 500 WPM. Use the speed buttons or arrow keys to set your pace. Stillword remembers your choice in this browser profile for future visits.
+
 Arrow keys change speed (up/down) or jump sentences (left/right). Hold Alt with left/right to jump paragraphs. F toggles focus view, 0 switches theme and ? opens all shortcuts.
 
 ## URL imports

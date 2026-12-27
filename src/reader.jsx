@@ -55,6 +55,7 @@ function IconButton({ name, label, ...props }) {
     </button>
   );
 }
+const DEFAULT_WPM = 500;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
 const shortcuts = [
   ["Space", "Play / pause"],
@@ -72,7 +73,7 @@ export default function Desk() {
     [index, seek] = useState(0),
     [playing, run] = useState(false),
     [ended, finish] = useState(false);
-  const [speed, setSpeed] = useState(700),
+  const [preferredWpm, setPreferredWpm] = useState(null),
     [scale, setScale] = useState(1),
     [light, setLight] = useState(false),
     [ready, setReady] = useState(false);
@@ -90,6 +91,7 @@ export default function Desk() {
     dialog = useRef(null),
     request = useRef(0),
     focusButton = useRef(null);
+  const speed = preferredWpm ?? DEFAULT_WPM;
   const frame = doc.frames[index],
     total = doc.frames.length,
     pct = ended ? 100 : Math.round((index / Math.max(1, total - 1)) * 100);
@@ -118,7 +120,11 @@ export default function Desk() {
     }
     try {
       const v = JSON.parse(localStorage.getItem("jetzt-desk") || "{}");
-      if (Number.isFinite(v.speed)) setSpeed(clamp(v.speed, 100, 1500));
+      // The old format always wrote 700, even when the reader never changed it.
+      const savedWpm =
+        "preferredWpm" in v ? v.preferredWpm : v.speed === 700 ? null : v.speed;
+      if (Number.isFinite(savedWpm))
+        setPreferredWpm(clamp(savedWpm, 100, 1500));
       if (Number.isFinite(v.scale)) setScale(clamp(v.scale, 0.6, 1.4));
       setLight(v.light === true);
       setPauseOnCode(v.pauseOnCode !== false);
@@ -130,10 +136,10 @@ export default function Desk() {
       try {
         localStorage.setItem(
           "jetzt-desk",
-          JSON.stringify({ speed, scale, light, pauseOnCode }),
+          JSON.stringify({ preferredWpm, scale, light, pauseOnCode }),
         );
       } catch {}
-  }, [ready, speed, scale, light, pauseOnCode]);
+  }, [ready, preferredWpm, scale, light, pauseOnCode]);
   useEffect(() => {
     if (!playing) return;
     const timer = setTimeout(
@@ -193,7 +199,7 @@ export default function Desk() {
     run(!playing);
   }
   function changeSpeed(d) {
-    setSpeed((v) => clamp(v + d, 100, 1500));
+    setPreferredWpm((v) => clamp((v ?? DEFAULT_WPM) + d, 100, 1500));
   }
   function toggleFocus() {
     setFocus(!focus);

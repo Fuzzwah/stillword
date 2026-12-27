@@ -2,9 +2,17 @@
   "manifestVersion": 2,
   "id": "stillword",
   "name": "Stillword",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Speed-read Markdown with code and Mermaid diagrams in context.",
   "repository": "https://github.com/Fuzzwah/stillword",
+  "cover": {
+    "path": "images/reader.webp",
+    "alt": "Stillword displaying the word Compare at 500 WPM, with a Python lap timing example beneath the word stream."
+  },
+  "screenshots": [{
+    "path": "images/diagram.webp",
+    "alt": "Stillword paused at a Mermaid diagram showing how valid laps enter a comparison."
+  }],
   "execution": "sandboxed-ui",
   "engines": { "orca": ">=1.4.248" },
   "contributes": {

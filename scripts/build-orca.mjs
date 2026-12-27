@@ -6,6 +6,7 @@ const out = "build/stillword-orca";
 await rm(out, { recursive: true, force: true });
 await mkdir(out + "/vendor", { recursive: true });
 await Promise.all([
+  cp("orca/images", out + "/images", { recursive: true }),
   cp("orca/orca-plugin.json", out + "/orca-plugin.json"),
   cp("index.html", out + "/index.html"),
   cp("public/favicon.svg", out + "/favicon.svg"),

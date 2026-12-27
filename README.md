@@ -10,6 +10,15 @@ Arrow keys change speed (up/down) or jump sentences (left/right). Hold Alt with 
 
 ## URL imports
 
+Link straight to a document with `?url=<encoded-document-url>`. [Open this README in Stillword](https://fuzzwah.github.io/stillword/?url=https%3A%2F%2Fgithub.com%2FFuzzwah%2Fstillword%2Fblob%2Fmain%2FREADME.md). The reader opens paused at the first word. Opening a document from the URL tab also creates a shareable address you can copy from your browser.
+
+When generating links, encode the whole source URL so its own query parameters stay intact:
+
+```js
+const link = new URL("https://fuzzwah.github.io/stillword/");
+link.searchParams.set("url", documentUrl);
+```
+
 The GitHub Pages build reads URLs directly when their origin permits browser access, including GitHub Markdown file links. For sites that block direct reading, the URL tab offers an explicit retry via markdown.new. This sends the address to that service. You can also paste the article.
 
 ## Development

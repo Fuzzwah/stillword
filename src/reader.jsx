@@ -94,10 +94,14 @@ export default function Desk() {
     total = doc.frames.length,
     pct = ended ? 100 : Math.round((index / Math.max(1, total - 1)) * 100);
   useEffect(() => {
-    const sampleType = new URLSearchParams(window.location.search).get(
-      "sample",
-    );
-    if (sampleType === "diagram") {
+    const params = new URLSearchParams(window.location.search);
+    const linkedUrl = params.get("url");
+    const sampleType = params.get("sample");
+    if (linkedUrl !== null) {
+      setTab("URL");
+      setUrl(linkedUrl);
+      openUrl(linkedUrl);
+    } else if (sampleType === "diagram") {
       const demo = extract(
         "# Reading a lap split\n\n~~~mermaid\nflowchart TD\n  A[Recorded lap] --> B{Valid time?}\n  B -->|Yes| C[Compare with best lap]\n  B -->|No| D[Skip lap]\n~~~\n\nOnly valid laps enter the comparison. The fastest of those becomes the benchmark for the next lap.",
         { name: "Reading a lap split", source: "Markdown sample" },
@@ -243,7 +247,7 @@ export default function Desk() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
-  async function open(load) {
+  async function open(load, documentUrl = null) {
     const generation = ++request.current;
     run(false);
     setBusy(true);
@@ -251,7 +255,14 @@ export default function Desk() {
     try {
       const result = await load();
       if (generation === request.current) {
+        const readerUrl = new URL(window.location.href);
+        readerUrl.searchParams.delete("sample");
+        if (documentUrl === null) readerUrl.searchParams.delete("url");
+        else readerUrl.searchParams.set("url", documentUrl);
+        if (readerUrl.href !== window.location.href)
+          window.history.replaceState(window.history.state, "", readerUrl);
         setDoc(result);
+        run(false);
         seek(0);
         finish(false);
         requestAnimationFrame(() => playback.current?.focus());
@@ -281,16 +292,15 @@ export default function Desk() {
       });
     });
   }
-  function openUrl(e, convert = false) {
-    e.preventDefault();
+  function openUrl(value, convert = false) {
+    const documentUrl = value.trim();
     open(async () => {
       let address;
       try {
-        address = new URL(url.trim());
+        address = new URL(documentUrl);
       } catch {
         throw Error("Enter a full URL, including https://.");
       }
-      let source;
       const raw = publicUrl(address.href);
       const target = convert ? "https://markdown.new/" + raw.href : raw.href;
       let response;
@@ -314,13 +324,13 @@ export default function Desk() {
             response.status +
             ". Try another source or paste its text.",
         );
-      source = await readBody(response, raw);
+      const source = await readBody(response, raw);
       return extract(source.content, {
         name: new URL(source.url).pathname.split("/").pop() || address.hostname,
         source: address.hostname,
         html: source.html,
       });
-    });
+    }, documentUrl);
   }
   const shownCode = doc.blocks[frame.codeIndex];
   const isDiagram = shownCode?.language?.toLowerCase() === "mermaid";
@@ -614,7 +624,12 @@ export default function Desk() {
                 <p className="minor">Markdown or plain text · Up to 2 MiB</p>
               </>
             ) : tab === "URL" ? (
-              <form onSubmit={openUrl}>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  openUrl(url);
+                }}
+              >
                 <label htmlFor="url">Article or Markdown URL</label>
                 <input
                   id="url"
@@ -633,7 +648,7 @@ export default function Desk() {
                     type="button"
                     className="relay"
                     disabled={busy}
-                    onClick={(e) => openUrl(e, true)}
+                    onClick={() => openUrl(url, true)}
                   >
                     Import public URL via markdown.new
                   </button>

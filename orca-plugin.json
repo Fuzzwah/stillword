@@ -1,0 +1,21 @@
+{
+  "manifestVersion": 2,
+  "id": "stillword",
+  "name": "Stillword",
+  "version": "1.0.1",
+  "description": "Speed-read Markdown with code and Mermaid diagrams in context.",
+  "repository": "https://github.com/Fuzzwah/stillword",
+  "execution": "sandboxed-ui",
+  "engines": { "orca": ">=1.4.248" },
+  "contributes": {
+    "customEditors": [{
+      "id": "reader",
+      "title": "Stillword",
+      "extensions": [".md", ".markdown"],
+      "priority": "option",
+      "contentKind": "text",
+      "frame": "isolated",
+      "entry": "index.html"
+    }]
+  }
+}

@@ -9,6 +9,7 @@ import {
 
 import { publicUrl, readBody } from "../lib/import-source";
 
+import { openBookmark } from "../lib/bookmark";
 import Diagram from "./diagram";
 
 const sample = makeDocument(sampleTitle, "Sample text", sampleBlocks);
@@ -90,6 +91,7 @@ export default function Desk() {
     file = useRef(null),
     dialog = useRef(null),
     request = useRef(0),
+    bookmark = useRef(null),
     focusButton = useRef(null);
   const speed = preferredWpm ?? DEFAULT_WPM;
   const frame = doc.frames[index],
@@ -141,14 +143,17 @@ export default function Desk() {
       } catch {}
   }, [ready, preferredWpm, scale, light, pauseOnCode]);
   useEffect(() => {
-    if (!playing) return;
+    if (!playing) {
+      bookmark.current?.flush();
+      return;
+    }
     const timer = setTimeout(
       () => {
         if (index + 1 === total) {
           run(false);
-          finish(true);
+          setPosition(index, true);
         } else {
-          seek(index + 1);
+          setPosition(index + 1, false, false);
           if (pauseOnCode && doc.frames[index + 1].isCode) run(false);
         }
       },
@@ -157,21 +162,36 @@ export default function Desk() {
     return () => clearTimeout(timer);
   }, [playing, index, speed, total, frame, doc, pauseOnCode]);
   useEffect(() => {
+    function savePosition() {
+      bookmark.current?.flush();
+    }
     function away() {
-      if (document.hidden) run(false);
+      if (document.hidden) {
+        savePosition();
+        run(false);
+      }
     }
     document.addEventListener("visibilitychange", away);
-    return () => document.removeEventListener("visibilitychange", away);
+    window.addEventListener("pagehide", savePosition);
+    return () => {
+      savePosition();
+      document.removeEventListener("visibilitychange", away);
+      window.removeEventListener("pagehide", savePosition);
+    };
   }, []);
   useEffect(() => {
     if (help && !dialog.current.open) dialog.current.showModal();
     if (!help && dialog.current.open) dialog.current.close();
   }, [help]);
+  function setPosition(nextIndex, completed = false, immediate = true) {
+    seek(nextIndex);
+    finish(completed);
+    bookmark.current?.update(nextIndex, completed, immediate);
+  }
   function move(i) {
     const target = clamp(i, 0, total - 1);
-    seek(target);
+    setPosition(target);
     if (pauseOnCode && doc.frames[target].isCode) run(false);
-    finish(false);
   }
   function jump(dir, paragraph = false) {
     const stops = paragraph ? doc.paragraphs : doc.sentences;
@@ -189,7 +209,7 @@ export default function Desk() {
     }
     if (frame.isCode && !playing) {
       if (index + 1 === total) {
-        finish(true);
+        setPosition(index, true);
         return;
       }
       move(index + 1);
@@ -267,10 +287,14 @@ export default function Desk() {
         else readerUrl.searchParams.set("url", documentUrl);
         if (readerUrl.href !== window.location.href)
           window.history.replaceState(window.history.state, "", readerUrl);
+        bookmark.current?.flush();
+        bookmark.current = documentUrl
+          ? openBookmark(documentUrl, result.frames.length)
+          : null;
         setDoc(result);
         run(false);
-        seek(0);
-        finish(false);
+        seek(bookmark.current?.initialIndex ?? 0);
+        finish(bookmark.current?.initialEnded ?? false);
         requestAnimationFrame(() => playback.current?.focus());
       }
     } catch (e) {

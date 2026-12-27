@@ -41,3 +41,21 @@ jobs:
             git -C published push origin HEAD:gh-pages
           fi
           gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+      - name: Publish versioned Orca plug-in
+        run: |
+          version=$(node -p "require('./build/stillword-orca/orca-plugin.json').version")
+          tag="v${version}"
+          existing=$(git ls-remote --refs origin "refs/tags/${tag}")
+          if [ -n "$existing" ]; then
+            echo "Plug-in ${tag} is already published."
+            exit 0
+          fi
+          # Orca installs the files at the tag root. Build that tree in a separate index.
+          export GIT_INDEX_FILE="$RUNNER_TEMP/orca-release-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.index"
+          git --work-tree="$PWD/build/stillword-orca" add --all --force -- .
+          tree=$(git write-tree)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          commit=$(git commit-tree "$tree" -m "Package Stillword for Orca ${tag} from ${GITHUB_SHA}")
+          git tag -a "$tag" "$commit" -m "Stillword for Orca ${tag}"
+          git push origin "refs/tags/${tag}"

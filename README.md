@@ -25,13 +25,15 @@ The GitHub Pages build reads URLs directly when their origin permits browser acc
 
 ## Orca Desktop plug-in
 
-1. [Download stillword-orca.zip](https://github.com/Fuzzwah/stillword/raw/refs/heads/gh-pages/stillword-orca.zip) and extract it.
-2. In Orca Desktop 1.4.248 or later, open **Settings → Plugins → Add plugin → From a folder…**. Select the extracted folder containing `orca-plugin.json` and enable Stillword.
+1. In Orca Desktop 1.4.248 or later, open **Settings → Plugins → Add plugin → From a Git URL…**.
+2. Paste `https://github.com/Fuzzwah/stillword`, select **Continue**, then **Install**. Enable Stillword if prompted.
 3. Open a `.md` or `.markdown` file, select **Stillword** in the editor view switcher, then press **Space**.
+
+The repository URL resolves to the latest version tag. To pin version 1.0.0, use `https://github.com/Fuzzwah/stillword#v1.0.0`. For a folder install, extract [stillword-orca.zip](https://github.com/Fuzzwah/stillword/raw/refs/heads/gh-pages/stillword-orca.zip) and select the folder containing `orca-plugin.json`.
 
 Orca supplies the open document, including files on paired hosts. Code and Mermaid diagrams render locally. Stillword pauses when the buffer changes. Each distinct version of a document has its own bookmark, so reopening unchanged text resumes at the saved word. Identical copies share progress. Use Orca’s Quick Open to revisit a file. The desktop plug-in keeps speed and bookmarks in its own local storage.
 
-To develop the plug-in, run `npm ci` and `npm run build:orca` with Node.js 24 and `zip` available. Load `build/stillword-orca/` as an Orca development folder. Run `orca plugin validate build/stillword-orca` and `orca plugin check build/stillword-orca` to check the package. The Pages build also publishes the installable ZIP.
+To develop the plug-in, run `npm ci` and `npm run build:orca` with Node.js 24 and `zip` available. Load `build/stillword-orca/` as an Orca development folder. Run `orca plugin validate build/stillword-orca` and `orca plugin check build/stillword-orca` to check the package. The Pages build publishes the ZIP on each push. To release a new Git-installable version, bump `version` in `orca/orca-plugin.json`. The publishing workflow tags the packaged editor with that version.
 
 ## Development
 

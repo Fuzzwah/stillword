@@ -9,7 +9,13 @@ import {
 
 import { publicUrl, readBody } from "../lib/import-source";
 
-import { openBookmark } from "../lib/bookmark";
+import {
+  bookmarkPrefix,
+  openBookmark,
+  progressPercent,
+  recentDocuments,
+} from "../lib/bookmark";
+import RecentDocuments from "./recent-documents";
 import Diagram from "./diagram";
 
 const sample = makeDocument(sampleTitle, "Sample text", sampleBlocks);
@@ -85,6 +91,7 @@ export default function Desk() {
   const [error, fail] = useState(""),
     [busy, setBusy] = useState(false),
     [drag, setDrag] = useState(false);
+  const [recent, setRecent] = useState(recentDocuments);
   const [help, setHelp] = useState(false);
   const [pauseOnCode, setPauseOnCode] = useState(true);
   const playback = useRef(null),
@@ -96,7 +103,7 @@ export default function Desk() {
   const speed = preferredWpm ?? DEFAULT_WPM;
   const frame = doc.frames[index],
     total = doc.frames.length,
-    pct = ended ? 100 : Math.round((index / Math.max(1, total - 1)) * 100);
+    pct = progressPercent(index, total, ended);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const linkedUrl = params.get("url");
@@ -178,6 +185,14 @@ export default function Desk() {
       document.removeEventListener("visibilitychange", away);
       window.removeEventListener("pagehide", savePosition);
     };
+  }, []);
+  useEffect(() => {
+    function refreshRecent(event) {
+      if (event.key === null || event.key.startsWith(bookmarkPrefix))
+        setRecent(recentDocuments());
+    }
+    window.addEventListener("storage", refreshRecent);
+    return () => window.removeEventListener("storage", refreshRecent);
   }, []);
   useEffect(() => {
     if (help && !dialog.current.open) dialog.current.showModal();
@@ -273,7 +288,7 @@ export default function Desk() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
-  async function open(load, documentUrl = null) {
+  async function open(load, documentUrl = null, converted = false) {
     const generation = ++request.current;
     run(false);
     setBusy(true);
@@ -289,8 +304,14 @@ export default function Desk() {
           window.history.replaceState(window.history.state, "", readerUrl);
         bookmark.current?.flush();
         bookmark.current = documentUrl
-          ? openBookmark(documentUrl, result.frames.length)
+          ? openBookmark(
+              documentUrl,
+              result.frames.length,
+              result.title,
+              converted,
+            )
           : null;
+        setRecent(recentDocuments());
         setDoc(result);
         run(false);
         seek(bookmark.current?.initialIndex ?? 0);
@@ -324,43 +345,48 @@ export default function Desk() {
   }
   function openUrl(value, convert = false) {
     const documentUrl = value.trim();
-    open(async () => {
-      let address;
-      try {
-        address = new URL(documentUrl);
-      } catch {
-        throw Error("Enter a full URL, including https://.");
-      }
-      const raw = publicUrl(address.href);
-      const target = convert ? "https://markdown.new/" + raw.href : raw.href;
-      let response;
-      try {
-        response = await fetch(target, {
-          credentials: "omit",
-          referrerPolicy: "no-referrer",
-          signal: AbortSignal.timeout(20000),
-          headers: { Accept: "text/markdown, text/html, text/plain" },
+    open(
+      async () => {
+        let address;
+        try {
+          address = new URL(documentUrl);
+        } catch {
+          throw Error("Enter a full URL, including https://.");
+        }
+        const raw = publicUrl(address.href);
+        const target = convert ? "https://markdown.new/" + raw.href : raw.href;
+        let response;
+        try {
+          response = await fetch(target, {
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            signal: AbortSignal.timeout(20000),
+            headers: { Accept: "text/markdown, text/html, text/plain" },
+          });
+        } catch {
+          throw Error(
+            convert
+              ? "The converter could not open this URL. Paste the article text instead."
+              : "This site could not be read directly. Try importing the public URL via markdown.new, or paste the article text.",
+          );
+        }
+        if (!response.ok)
+          throw Error(
+            "The source returned HTTP " +
+              response.status +
+              ". Try another source or paste its text.",
+          );
+        const source = await readBody(response, raw);
+        return extract(source.content, {
+          name:
+            new URL(source.url).pathname.split("/").pop() || address.hostname,
+          source: address.hostname,
+          html: source.html,
         });
-      } catch {
-        throw Error(
-          convert
-            ? "The converter could not open this URL. Paste the article text instead."
-            : "This site could not be read directly. Try importing the public URL via markdown.new, or paste the article text.",
-        );
-      }
-      if (!response.ok)
-        throw Error(
-          "The source returned HTTP " +
-            response.status +
-            ". Try another source or paste its text.",
-        );
-      const source = await readBody(response, raw);
-      return extract(source.content, {
-        name: new URL(source.url).pathname.split("/").pop() || address.hostname,
-        source: address.hostname,
-        html: source.html,
-      });
-    }, documentUrl);
+      },
+      documentUrl,
+      convert,
+    );
   }
   const shownCode = doc.blocks[frame.codeIndex];
   const isDiagram = shownCode?.language?.toLowerCase() === "mermaid";
@@ -715,6 +741,17 @@ export default function Desk() {
             <div role="status" className={error ? "error" : "minor"}>
               {error || (busy ? "Opening source…" : "")}
             </div>
+            <RecentDocuments
+              entries={recent}
+              activeId={bookmark.current?.id}
+              index={index}
+              ended={ended}
+              onOpen={(entry) => {
+                setTab("URL");
+                setUrl(entry.url);
+                openUrl(entry.url, entry.converted);
+              }}
+            />
           </aside>
         </div>
         {!frame.isCode && (

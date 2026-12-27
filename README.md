@@ -12,7 +12,7 @@ Arrow keys change speed (up/down) or jump sentences (left/right). Hold Alt with 
 
 ## URL imports
 
-Link straight to a document with `?url=<encoded-document-url>`. [Open this README in Stillword](https://fuzzwah.github.io/stillword/?url=https%3A%2F%2Fgithub.com%2FFuzzwah%2Fstillword%2Fblob%2Fmain%2FREADME.md). The reader opens paused at your last reading position for that URL, or at the first word on your first visit. Bookmarks stay in your browser profile. A shared link opens at each reader’s own place. Opening a document from the URL tab also creates a shareable address you can copy from your browser.
+Link straight to a document with `?url=<encoded-document-url>`. [Open this README in Stillword](https://fuzzwah.github.io/stillword/?url=https%3A%2F%2Fgithub.com%2FFuzzwah%2Fstillword%2Fblob%2Fmain%2FREADME.md). The reader opens paused at your last reading position for that URL, or at the first word on your first visit. Under **Open a source**, **Recently opened** lists your ten most recently opened URLs with their titles and reading progress. Select one to resume. Older bookmarks show a filename and saved position until you reopen them. Bookmarks stay in your browser profile. A shared link opens at each reader’s own place. Opening a document from the URL tab also creates a shareable address you can copy from your browser.
 
 When generating links, encode the whole source URL so its own query parameters stay intact:
 

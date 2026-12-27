@@ -238,8 +238,8 @@ export default function Desk({ session, DiagramView = Diagram }) {
     setPreferredWpm((v) => clamp((v ?? DEFAULT_WPM) + d, 100, 1500));
   }
   function toggleFocus() {
-    setFocus(!focus);
-    requestAnimationFrame(() => playback.current?.focus());
+    setFocus((value) => !value);
+    requestAnimationFrame(() => playback.current?.focus({ preventScroll: true }));
   }
   function showHelp() {
     run(false);
@@ -501,10 +501,11 @@ export default function Desk({ session, DiagramView = Diagram }) {
               <button
                 className="focusbtn"
                 ref={focusButton}
+                aria-pressed={focus}
                 onClick={toggleFocus}
               >
                 <Icon name={focus ? "close" : "expand"} size={15} />
-                {focus ? "Exit focus" : "Focus view"}
+                Focus view
               </button>
               <div className="transport">
                 <label htmlFor="reading-position">Reading progress</label>

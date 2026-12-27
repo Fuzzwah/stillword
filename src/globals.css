@@ -628,24 +628,8 @@ dialog::backdrop {
 .focused .titlebar,
 .focused aside,
 .focused .context {
-  display: none;
-}
-.focused main {
-  min-height: 100svh;
-  display: grid;
-  place-content: start center;
-  max-width: none;
-  padding: clamp(14px, 8svh, 68px) 14px 14px;
-}
-.focused .layout {
-  display: block;
-  width: min(1100px, 94vw);
-}
-.focused .stage {
-  padding: 40px 3% 15px;
-}
-.focused .wordbox {
-  min-height: clamp(110px, 18vw, 200px);
+  /* Keep each panel's footprint so the reader and its focal letter stay put. */
+  visibility: hidden;
 }
 .focused .readerhead {
   background: var(--bg);
@@ -739,9 +723,6 @@ dialog::backdrop {
   }
   .context p {
     font-size: 18px;
-  }
-  .focused .layout {
-    width: 94vw;
   }
   .drop {
     padding: 16px;

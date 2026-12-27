@@ -46,7 +46,9 @@ export default function Diagram({ source, light }) {
     loadRenderer()
       .then(([library, renderer]) => {
         if (!active) return;
-        const nonce = crypto.randomUUID().replaceAll("-", "");
+        // The Pages custom domain also serves HTTP, where randomUUID is unavailable.
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        const nonce = btoa(String.fromCharCode(...bytes));
         const payload = JSON.stringify({ source, light }).replaceAll(
           "<",
           "\\u003c",

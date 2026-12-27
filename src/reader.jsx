@@ -387,6 +387,59 @@ export default function Desk() {
                 </span>{" "}
                 Word stream
               </span>
+              <div className="controls">
+                <div className="playback">
+                  <IconButton
+                    className="square"
+                    label="Previous sentence"
+                    name="back"
+                    onClick={() => jump(-1)}
+                  />
+                  <button
+                    ref={playback}
+                    className="play"
+                    data-play=""
+                    onClick={toggle}
+                  >
+                    <Icon
+                      name={ended ? "rewind" : playing ? "pause" : "play"}
+                      size={16}
+                    />
+                    {ended
+                      ? "Replay"
+                      : playing
+                        ? "Pause"
+                        : frame.isCode
+                          ? index + 1 === total
+                            ? "Finish"
+                            : "Continue"
+                          : "Play"}
+                  </button>
+                  <IconButton
+                    className="square"
+                    label="Next sentence"
+                    name="next"
+                    onClick={() => jump(1)}
+                  />
+                </div>
+                <div className="speed">
+                  <IconButton
+                    label="Decrease speed"
+                    name="minus"
+                    onClick={() => changeSpeed(-10)}
+                    disabled={speed <= 100}
+                  />
+                  <span>
+                    {speed} <small>WPM</small>
+                  </span>
+                  <IconButton
+                    label="Increase speed"
+                    name="plus"
+                    onClick={() => changeSpeed(10)}
+                    disabled={speed >= 1500}
+                  />
+                </div>
+              </div>
               <button
                 className="focusbtn"
                 ref={focusButton}
@@ -395,6 +448,31 @@ export default function Desk() {
                 <Icon name={focus ? "close" : "expand"} size={15} />
                 {focus ? "Exit focus" : "Focus view"}
               </button>
+              <div className="transport">
+                <label htmlFor="reading-position">Reading progress</label>
+                <input
+                  type="range"
+                  id="reading-position"
+                  className="track"
+                  aria-label="Reading position"
+                  min="0"
+                  max={Math.max(1, total - 1)}
+                  value={index}
+                  style={{ "--progress": pct + "%" }}
+                  onChange={(e) => move(+e.target.value)}
+                />
+                <strong>{pct}%</strong>
+                {doc.codeCount > 0 && (
+                  <label className="codeoption">
+                    <input
+                      type="checkbox"
+                      checked={pauseOnCode}
+                      onChange={(e) => setPauseOnCode(e.target.checked)}
+                    />
+                    Pause at code blocks
+                  </label>
+                )}
+              </div>
             </div>
             <div className="stage">
               <div className="scalehint" aria-hidden="true" />
@@ -490,85 +568,8 @@ export default function Desk() {
                     <code>{shownCode.code}</code>
                   </pre>
                 )}
-                <label className="codeoption">
-                  <input
-                    type="checkbox"
-                    checked={pauseOnCode}
-                    onChange={(e) => setPauseOnCode(e.target.checked)}
-                  />
-                  Pause at code blocks
-                </label>
               </section>
             )}
-            <div className="transport">
-              <div className="tracklabels">
-                <span>Reading progress</span>
-                <strong>{pct}%</strong>
-              </div>
-              <input
-                type="range"
-                className="track"
-                aria-label="Reading position"
-                min="0"
-                max={Math.max(1, total - 1)}
-                value={index}
-                style={{ "--progress": pct + "%" }}
-                onChange={(e) => move(+e.target.value)}
-              />
-              <div className="controls">
-                <div className="playback">
-                  <IconButton
-                    className="square"
-                    label="Previous sentence"
-                    name="back"
-                    onClick={() => jump(-1)}
-                  />
-                  <button
-                    ref={playback}
-                    className="play"
-                    data-play=""
-                    onClick={toggle}
-                  >
-                    <Icon
-                      name={ended ? "rewind" : playing ? "pause" : "play"}
-                      size={16}
-                    />
-                    {ended
-                      ? "Replay"
-                      : playing
-                        ? "Pause"
-                        : frame.isCode
-                          ? index + 1 === total
-                            ? "Finish"
-                            : "Continue"
-                          : "Play"}
-                  </button>
-                  <IconButton
-                    className="square"
-                    label="Next sentence"
-                    name="next"
-                    onClick={() => jump(1)}
-                  />
-                </div>
-                <div className="speed">
-                  <IconButton
-                    label="Decrease speed"
-                    name="minus"
-                    onClick={() => changeSpeed(-10)}
-                    disabled={speed <= 100}
-                  />
-                  <span>
-                    {speed} <small>WPM</small>
-                  </span>
-                  <IconButton
-                    label="Increase speed"
-                    name="plus"
-                    onClick={() => changeSpeed(10)}
-                    disabled={speed >= 1500}
-                  />
-                </div>
-              </div>
-            </div>
           </section>
           <aside>
             <div className="sidetitle">

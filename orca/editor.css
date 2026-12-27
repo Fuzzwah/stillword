@@ -1,0 +1,5 @@
+.embedded .layout { display: block; }
+.embedded .context { max-width: 100%; }
+.editor-message { color: var(--orca-foreground, #ddd); font: 16px system-ui, sans-serif; }
+.diagram-staging { position: absolute; left: -100000px; visibility: hidden; pointer-events: none; }
+.diagram-image { display: block; width: 100%; max-height: min(48svh, 460px); margin: 12px 0; object-fit: contain; }

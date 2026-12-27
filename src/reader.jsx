@@ -75,11 +75,11 @@ const shortcuts = [
   ["Esc", "Leave focus or pause"],
   ["?", "Keyboard shortcuts"],
 ];
-export default function Desk() {
-  const [doc, setDoc] = useState(sample),
-    [index, seek] = useState(0),
+export default function Desk({ session, DiagramView = Diagram }) {
+  const [doc, setDoc] = useState(session?.doc ?? sample),
+    [index, seek] = useState(session?.bookmark.initialIndex ?? 0),
     [playing, run] = useState(false),
-    [ended, finish] = useState(false);
+    [ended, finish] = useState(session?.bookmark.initialEnded ?? false);
   const [preferredWpm, setPreferredWpm] = useState(null),
     [scale, setScale] = useState(1),
     [light, setLight] = useState(false),
@@ -91,14 +91,14 @@ export default function Desk() {
   const [error, fail] = useState(""),
     [busy, setBusy] = useState(false),
     [drag, setDrag] = useState(false);
-  const [recent, setRecent] = useState(recentDocuments);
+  const [recent, setRecent] = useState(() => session ? [] : recentDocuments());
   const [help, setHelp] = useState(false);
   const [pauseOnCode, setPauseOnCode] = useState(true);
   const playback = useRef(null),
     file = useRef(null),
     dialog = useRef(null),
     request = useRef(0),
-    bookmark = useRef(null),
+    bookmark = useRef(session?.bookmark ?? null),
     focusButton = useRef(null);
   const speed = preferredWpm ?? DEFAULT_WPM;
   const frame = doc.frames[index],
@@ -106,8 +106,8 @@ export default function Desk() {
     pct = progressPercent(index, total, ended);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const linkedUrl = params.get("url");
-    const sampleType = params.get("sample");
+    const linkedUrl = session ? null : params.get("url");
+    const sampleType = session ? null : params.get("sample");
     if (linkedUrl !== null) {
       setTab("URL");
       setUrl(linkedUrl);
@@ -187,6 +187,7 @@ export default function Desk() {
     };
   }, []);
   useEffect(() => {
+    if (session) return;
     function refreshRecent(event) {
       if (event.key === null || event.key.startsWith(bookmarkPrefix))
         setRecent(recentDocuments());
@@ -396,7 +397,7 @@ export default function Desk() {
       length < 2 ? 0 : length < 6 ? 1 : length < 10 ? 2 : length < 14 ? 3 : 4;
   return (
     <div
-      className={"app" + (light ? " light" : "") + (focus ? " focused" : "")}
+      className={"app" + (session ? " embedded" : "") + (light ? " light" : "") + (focus ? " focused" : "")}
     >
       <header className="mast">
         <div className="mastinner">
@@ -434,6 +435,7 @@ export default function Desk() {
             </div>
           </div>
         </div>
+        {session?.updated && <p role="status">Document updated.</p>}
         <div className="layout">
           <section className="reader" aria-label="Word reader">
             <div className="readerhead">
@@ -606,7 +608,7 @@ export default function Desk() {
                   {shownCode.language && <span>{shownCode.language}</span>}
                 </div>
                 {isDiagram ? (
-                  <Diagram
+                  <DiagramView
                     key={JSON.stringify([
                       frame.codeIndex,
                       shownCode.code,
@@ -627,7 +629,7 @@ export default function Desk() {
               </section>
             )}
           </section>
-          <aside>
+          {!session && <aside>
             <div className="sidetitle">
               <Icon name="book" size={21} />
               <h2>Open a source</h2>
@@ -752,7 +754,7 @@ export default function Desk() {
                 openUrl(entry.url, entry.converted);
               }}
             />
-          </aside>
+          </aside>}
         </div>
         {!frame.isCode && (
           <section className="context">

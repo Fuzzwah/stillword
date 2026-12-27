@@ -23,6 +23,16 @@ link.searchParams.set("url", documentUrl);
 
 The GitHub Pages build reads URLs directly when their origin permits browser access, including GitHub Markdown file links. For sites that block direct reading, the URL tab offers an explicit retry via markdown.new. This sends the address to that service. You can also paste the article.
 
+## Orca Desktop plug-in
+
+1. [Download stillword-orca.zip](https://github.com/Fuzzwah/stillword/raw/refs/heads/gh-pages/stillword-orca.zip) and extract it.
+2. In Orca Desktop 1.4.248 or later, open **Settings → Plugins → Add plugin → From a folder…**. Select the extracted folder containing `orca-plugin.json` and enable Stillword.
+3. Open a `.md` or `.markdown` file, select **Stillword** in the editor view switcher, then press **Space**.
+
+Orca supplies the open document, including files on paired hosts. Code and Mermaid diagrams render locally. Stillword pauses when the buffer changes. Each distinct version of a document has its own bookmark, so reopening unchanged text resumes at the saved word. Identical copies share progress. Use Orca’s Quick Open to revisit a file. The desktop plug-in keeps speed and bookmarks in its own local storage.
+
+To develop the plug-in, run `npm ci` and `npm run build:orca` with Node.js 24 and `zip` available. Load `build/stillword-orca/` as an Orca development folder. Run `orca plugin validate build/stillword-orca` and `orca plugin check build/stillword-orca` to check the package. The Pages build also publishes the installable ZIP.
+
 ## Development
 
 Use Node.js 24. Run `npm ci`, then `npm start` for a local preview, or `npm run build` to produce the static site in `dist/`. Mermaid is bundled as a local asset and loaded only for diagram blocks. The Pages workflow builds and deploys pushes to main.

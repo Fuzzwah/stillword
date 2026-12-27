@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "start": "npm run build && node scripts/serve.mjs"
+    "build": "node scripts/build.mjs && npm run build:orca",
+    "build:orca": "node scripts/build-orca.mjs",
+    "start": "node scripts/build.mjs && node scripts/serve.mjs"
   },
   "dependencies": {"react":"19.2.6","react-dom":"19.2.6","mermaid":"11.17.2"},
   "devDependencies": {"esbuild":"0.28.0"}

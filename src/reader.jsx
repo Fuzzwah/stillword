@@ -80,6 +80,7 @@ export default function Desk({ session, DiagramView = Diagram }) {
     [index, seek] = useState(session?.bookmark?.initialIndex ?? 0),
     [playing, run] = useState(false),
     [ended, finish] = useState(session?.bookmark?.initialEnded ?? false);
+  const [startOnOpen, setStartOnOpen] = useState(!session?.updated);
   const [preferredWpm, setPreferredWpm] = useState(null),
     [scale, setScale] = useState(1),
     [light, setLight] = useState(false),
@@ -149,6 +150,17 @@ export default function Desk({ session, DiagramView = Diagram }) {
         );
       } catch {}
   }, [ready, preferredWpm, scale, light, pauseOnCode]);
+  useEffect(() => {
+    if (!ready || !startOnOpen) return;
+    function startWhenVisible() {
+      if (document.hidden) return;
+      setStartOnOpen(false);
+      run(!help && !ended && !(pauseOnCode && frame.isCode));
+    }
+    startWhenVisible();
+    document.addEventListener("visibilitychange", startWhenVisible);
+    return () => document.removeEventListener("visibilitychange", startWhenVisible);
+  }, [ready, startOnOpen, help, ended, pauseOnCode, frame]);
   useEffect(() => {
     if (!playing) {
       bookmark.current?.flush();
@@ -292,6 +304,7 @@ export default function Desk({ session, DiagramView = Diagram }) {
   async function open(load, documentUrl = null, converted = false) {
     const generation = ++request.current;
     run(false);
+    setStartOnOpen(false);
     setBusy(true);
     fail("");
     try {
@@ -314,9 +327,9 @@ export default function Desk({ session, DiagramView = Diagram }) {
           : null;
         setRecent(recentDocuments());
         setDoc(result);
-        run(false);
         seek(bookmark.current?.initialIndex ?? 0);
         finish(bookmark.current?.initialEnded ?? false);
+        setStartOnOpen(true);
         requestAnimationFrame(() => playback.current?.focus());
       }
     } catch (e) {

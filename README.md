@@ -6,13 +6,13 @@ Stillword reads Markdown, text files and public web articles one word at a time.
 
 Fenced code stays in an indented panel beneath the reader. Mermaid fences render as diagrams with an expandable source view. Playback pauses at each block by default. Press Space to continue with the diagram or code in view.
 
-Playback starts at 500 WPM. Use the speed buttons or arrow keys to set your pace. Stillword remembers your choice in this browser profile for future visits.
+Opening a document starts playback automatically at your saved speed, or 500 WPM on your first visit. Press Space to pause or resume. Use the speed buttons or arrow keys to set your pace. Stillword remembers your choice in this browser profile for future visits.
 
 Arrow keys change speed (up/down) or jump sentences (left/right). Hold Alt with left/right to jump paragraphs. F toggles focus view, 0 switches theme and ? opens all shortcuts.
 
 ## URL imports
 
-Link straight to a document with `?url=<encoded-document-url>`. [Open this README in Stillword](https://fuzzwah.github.io/stillword/?url=https%3A%2F%2Fgithub.com%2FFuzzwah%2Fstillword%2Fblob%2Fmain%2FREADME.md). The reader opens paused at your last reading position for that URL, or at the first word on your first visit. Under **Open a source**, **Recently opened** lists your ten most recently opened URLs with their titles and reading progress. Select one to resume. Older bookmarks show a filename and saved position until you reopen them. Bookmarks stay in your browser profile. A shared link opens at each reader’s own place. Opening a document from the URL tab also creates a shareable address you can copy from your browser.
+Link straight to a document with `?url=<encoded-document-url>`. [Open this README in Stillword](https://fuzzwah.github.io/stillword/?url=https%3A%2F%2Fgithub.com%2FFuzzwah%2Fstillword%2Fblob%2Fmain%2FREADME.md). The reader starts at your last reading position for that URL, or at the first word on your first visit. Completed documents stay at Replay. Under **Open a source**, **Recently opened** lists your ten most recently opened URLs with their titles and reading progress. Select one to resume. Older bookmarks show a filename and saved position until you reopen them. Bookmarks stay in your browser profile. A shared link opens at each reader’s own place. Opening a document from the URL tab also creates a shareable address you can copy from your browser.
 
 When generating links, encode the whole source URL so its own query parameters stay intact:
 
@@ -29,7 +29,7 @@ The GitHub Pages build reads URLs directly when their origin permits browser acc
 
 - Click **Stillword** on the toolbar to read the visible page content in a new tab. This uses the page already loaded in Zen, including signed-in articles.
 - Highlight a passage, right-click and choose **Read selection in Stillword**. Selecting part of a code block reads just that part in the code panel. Frames that only expose plain text use the selected text.
-- The reader starts at 500 WPM and saves changes for both actions. To bring over your existing web preference, open the [Stillword web reader](https://fuzzwah.github.io/stillword/), right-click its background and choose **Copy reading speed to Stillword for Zen**. The toolbar badge shows the copied WPM.
+- Both actions start reading immediately at your saved speed. To bring over your existing web preference, open the [Stillword web reader](https://fuzzwah.github.io/stillword/), right-click its background and choose **Copy reading speed to Stillword for Zen**. The toolbar badge shows the copied WPM.
 - Code and Mermaid diagrams appear beneath the word stream. Captures stay in browser memory for the reader tab. Refreshing the tab keeps the capture. After a browser restart, reopen it from the source page.
 
 The ZIP is an unsigned development build. Temporary installation lasts until Zen restarts. A permanent installation needs a [Mozilla-signed extension](https://extensionworkshop.com/documentation/publish/self-distribution/). From a source checkout, `npm ci && npm run build:zen` creates `dist/stillword-zen.zip` with the manifest at its root, ready for Mozilla’s unlisted signing process.
@@ -38,7 +38,7 @@ The ZIP is an unsigned development build. Temporary installation lasts until Zen
 
 1. In Orca Desktop 1.4.248 or later, open **Settings → Plugins → Add plugin → From a Git URL…**.
 2. Paste `https://github.com/Fuzzwah/stillword`, select **Continue**, then **Install**. Enable Stillword if prompted.
-3. Open a `.md` or `.markdown` file, select **Stillword** in the editor view switcher, then press **Space**.
+3. Open a `.md` or `.markdown` file, then select **Stillword** in the editor view switcher to start reading.
 
 The repository URL resolves to the latest version tag. To pin version 1.0.0, use `https://github.com/Fuzzwah/stillword#v1.0.0`. For a folder install, extract [stillword-orca.zip](https://github.com/Fuzzwah/stillword/raw/refs/heads/gh-pages/stillword-orca.zip) and select the folder containing `orca-plugin.json`.
 

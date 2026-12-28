@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Stillword",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Read a page or selection one word at a time, with code and diagrams below.",
   "browser_specific_settings": {
     "gecko": {

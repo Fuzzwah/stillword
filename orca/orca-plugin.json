@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "stillword",
   "name": "Stillword",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Speed-read Markdown with code and Mermaid diagrams in context.",
   "repository": "https://github.com/Fuzzwah/stillword",
   "cover": {
